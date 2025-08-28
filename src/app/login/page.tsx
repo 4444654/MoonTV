@@ -89,6 +89,27 @@ function LoginPageClient() {
     }
   }, []);
 
+  // 从服务端接口获取运行时配置，确保部署环境下与后端一致
+  useEffect(() => {
+    const fetchServerConfig = async () => {
+      try {
+        const res = await fetch('/api/server-config');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.StorageType === 'string') {
+            setShouldAskUsername(data.StorageType !== 'localstorage');
+          }
+          if (data && typeof data.EnableRegister === 'boolean') {
+            setEnableRegister(data.EnableRegister);
+          }
+        }
+      } catch (_) {
+        // ignore network error; fall back to window.RUNTIME_CONFIG
+      }
+    };
+    fetchServerConfig();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
